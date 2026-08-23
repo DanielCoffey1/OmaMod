@@ -11,7 +11,7 @@ Hyprland 0.53+ uses a different syntax than v2:
 The v2 → v3 line rewrite (and the ``hyprland-config<0.4.4`` corruption
 recovery) live in ``hyprland_config._migrate`` and are unit-tested
 there. This file's tests cover the v3 round-trip path plus an
-*integration* test that hyprmod's read pipeline routes legacy v2
+*integration* test that omamod's read pipeline routes legacy v2
 input through ``hyprland_config.migrate()`` before the parser sees it.
 """
 
@@ -23,13 +23,13 @@ import pytest
 from hyprland_config import V3_BOOL_EFFECTS
 from hyprland_socket import Window
 
-from hyprmod.core.change_tracking import (
+from omamod.core.change_tracking import (
     count_pending_changes,
     detect_reorder,
     drop_target_idx,
     iter_item_changes,
 )
-from hyprmod.core.window_rules import (
+from omamod.core.window_rules import (
     ACTION_PRESETS_BY_ID,
     CUSTOM_PRESET,
     HYPRMOD_APP_ID,
@@ -44,7 +44,7 @@ from hyprmod.core.window_rules import (
     load_external_window_rules,
     lookup_matcher_kind,
     lookup_preset,
-    matches_hyprmod,
+    matches_omamod,
     matches_window,
     parse_window_rule_line,
     parse_window_rule_lines,
@@ -126,7 +126,7 @@ class TestParseV3:
 #
 # The v2 → v3 line rewrite and the hyprland-config<0.4.4 corruption
 # recovery are unit-tested in hyprland_config's own test suite. The
-# tests below verify the *integration*: hyprmod's read paths invoke
+# tests below verify the *integration*: omamod's read paths invoke
 # ``hyprland_config.migrate()`` before the parser sees the lines, so
 # legacy ``windowrulev2`` input ends up as v3 ``WindowRule`` instances
 # with the correct content.
@@ -134,11 +134,11 @@ class TestParseV3:
 
 class TestReadPathMigratesBlockRules:
     """End-to-end: block-form rules in the on-disk config make it into
-    hyprmod's data model via ``read_all_sections`` as structured Rule nodes."""
+    omamod's data model via ``read_all_sections`` as structured Rule nodes."""
 
     def test_named_block_round_trips_through_managed_config(self, tmp_path, monkeypatch):
-        from hyprmod.core import config as core_config
-        from hyprmod.core.window_rules import from_rule_nodes
+        from omamod.core import config as core_config
+        from omamod.core.window_rules import from_rule_nodes
 
         conf = tmp_path / "hyprland-gui.conf"
         conf.write_text(
@@ -163,8 +163,8 @@ class TestReadPathMigratesBlockRules:
 
 class TestReadPathMigratesV2:
     def test_read_all_sections_rewrites_v2_to_v3(self, tmp_path, monkeypatch):
-        from hyprmod.core import config as core_config
-        from hyprmod.core.window_rules import from_rule_nodes
+        from omamod.core import config as core_config
+        from omamod.core.window_rules import from_rule_nodes
 
         conf = tmp_path / "hyprland-gui.conf"
         conf.write_text(
@@ -195,8 +195,8 @@ class TestReadPathMigratesV2:
         # (``match:`` token present) wrongly wrapped as ``windowrulev2``
         # with a stray ``title:`` glued onto the effect. Migration
         # detects the v3 marker and strips the bogus prefix.
-        from hyprmod.core import config as core_config
-        from hyprmod.core.window_rules import from_rule_nodes
+        from omamod.core import config as core_config
+        from omamod.core.window_rules import from_rule_nodes
 
         conf = tmp_path / "hyprland-gui.conf"
         conf.write_text(r"windowrulev2 = match:class ^(foo)$, title:float on" + "\n")
@@ -289,13 +289,13 @@ class TestRoundTrip:
 
 
 class TestNamedBlockRules:
-    """Named / block-form rules (the user-authored shape that hyprmod
+    """Named / block-form rules (the user-authored shape that omamod
     issue #37 reported). End-to-end via ``parse_window_rule_lines``,
     which feeds the canonical ``parse_string`` + ``migrate`` pipeline.
     """
 
     def test_parse_named_single_effect(self):
-        # The exact authored shape from hyprmod issue #37.
+        # The exact authored shape from omamod issue #37.
         rules = parse_window_rule_lines(
             [
                 "windowrule {",
@@ -659,7 +659,7 @@ class TestCountPendingChanges:
 def test_write_keyword_is_v3():
     # Hyprland 0.53+ rejects ``windowrulev2``. Anything we write must
     # use the v3 keyword.
-    from hyprmod.core import config
+    from omamod.core import config
 
     rule = WindowRule(
         matchers=[Matcher(key="class", value="kitty")], effects=[Effect(name="float")]
@@ -669,7 +669,7 @@ def test_write_keyword_is_v3():
 
 
 # ---------------------------------------------------------------------------
-# Issue #41: hyprmod must emit pre-v3 grammar on Hyprland < 0.53.
+# Issue #41: omamod must emit pre-v3 grammar on Hyprland < 0.53.
 #
 # The v3 ``match:class …`` syntax was introduced in 0.53; pushing it via
 # ``hypr.keyword`` on 0.49 fails with "Invalid rulev2 found" because the
@@ -680,12 +680,12 @@ def test_write_keyword_is_v3():
 class TestPreV3Serialization:
     def test_issue_41_rule_renders_as_windowrulev2_on_049(self):
         rule = WindowRule(
-            matchers=[Matcher(key="class", value=r"^(io\.github\.bluemancz\.hyprmod)$")],
+            matchers=[Matcher(key="class", value=r"^(io\.github\.bluemancz\.omamod)$")],
             effects=[Effect(name="float")],
         )
         assert (
             rule.to_line("0.49.0")
-            == r"windowrulev2 = float, class:^(io\.github\.bluemancz\.hyprmod)$"
+            == r"windowrulev2 = float, class:^(io\.github\.bluemancz\.omamod)$"
         )
 
     def test_default_call_still_emits_v3_for_identity_use(self):
@@ -705,7 +705,7 @@ class TestPreV3Serialization:
         assert rule.to_line("0.55.2").startswith("windowrule = match:")
 
     def test_serialize_threads_version(self):
-        from hyprmod.core.window_rules import serialize
+        from omamod.core.window_rules import serialize
 
         rule = WindowRule(
             matchers=[Matcher(key="class", value="kitty")], effects=[Effect(name="float")]
@@ -716,14 +716,14 @@ class TestPreV3Serialization:
 
 
 # ---------------------------------------------------------------------------
-# Self-targeting detection (matches_hyprmod)
+# Self-targeting detection (matches_omamod)
 # ---------------------------------------------------------------------------
 
 
 def _rule_with_matchers(*matchers: Matcher) -> WindowRule:
     """Build a WindowRule with given matchers and a placeholder effect.
 
-    The effect doesn't matter for ``matches_hyprmod`` checks (it only
+    The effect doesn't matter for ``matches_omamod`` checks (it only
     looks at matchers); ``float on`` is the simplest valid choice.
     """
     return WindowRule(matchers=list(matchers), effects=[Effect(name="float", args="on")])
@@ -732,110 +732,110 @@ def _rule_with_matchers(*matchers: Matcher) -> WindowRule:
 class TestMatchesHyprmod:
     def test_exact_class_anchored_matches(self):
         rule = _rule_with_matchers(Matcher("class", f"^({re.escape(HYPRMOD_APP_ID)})$"))
-        assert matches_hyprmod(rule)
+        assert matches_omamod(rule)
 
     def test_unrelated_class_does_not_match(self):
         rule = _rule_with_matchers(Matcher("class", "^(firefox)$"))
-        assert not matches_hyprmod(rule)
+        assert not matches_omamod(rule)
 
     def test_wildcard_class_matches(self):
         # ``.*`` is the canonical "everything" pattern; it must trigger
-        # the warning because Hyprland would apply the rule to HyprMod.
+        # the warning because Hyprland would apply the rule to OmaMod.
         rule = _rule_with_matchers(Matcher("class", ".*"))
-        assert matches_hyprmod(rule)
+        assert matches_omamod(rule)
 
     def test_substring_class_matches(self):
         # Hyprland's regex matcher uses search semantics, not full match
         # — a partial pattern inside the app id should still trigger.
-        rule = _rule_with_matchers(Matcher("class", "hyprmod"))
-        assert matches_hyprmod(rule)
+        rule = _rule_with_matchers(Matcher("class", "omamod"))
+        assert matches_omamod(rule)
 
     def test_initial_class_matches(self):
         rule = _rule_with_matchers(Matcher("initial_class", f"^({re.escape(HYPRMOD_APP_ID)})$"))
-        assert matches_hyprmod(rule)
+        assert matches_omamod(rule)
 
     def test_negative_prefix_inverts_match(self):
         # ``negative:`` flips the matcher's truth value; a regex that
-        # would have matched HyprMod must now exclude it.
+        # would have matched OmaMod must now exclude it.
         rule = _rule_with_matchers(Matcher("class", f"negative:{re.escape(HYPRMOD_APP_ID)}"))
-        assert not matches_hyprmod(rule)
+        assert not matches_omamod(rule)
 
     def test_negative_prefix_inverts_non_match(self):
         # And vice versa: a ``negative:firefox`` matcher matches
-        # everything except Firefox, including HyprMod.
+        # everything except Firefox, including OmaMod.
         rule = _rule_with_matchers(Matcher("class", "negative:firefox"))
-        assert matches_hyprmod(rule)
+        assert matches_omamod(rule)
 
     def test_xwayland_true_does_not_match_native(self):
-        # HyprMod is Wayland-native, so a rule scoped to XWayland
+        # OmaMod is Wayland-native, so a rule scoped to XWayland
         # windows is guaranteed not to touch us.
         rule = _rule_with_matchers(
             Matcher("class", ".*"),
             Matcher("xwayland", "true"),
         )
-        assert not matches_hyprmod(rule)
+        assert not matches_omamod(rule)
 
     def test_xwayland_false_alongside_class_matches(self):
         # The opposite scope: Wayland-native windows matching .*
-        # → still matches HyprMod.
+        # → still matches OmaMod.
         rule = _rule_with_matchers(
             Matcher("class", ".*"),
             Matcher("xwayland", "false"),
         )
-        assert matches_hyprmod(rule)
+        assert matches_omamod(rule)
 
     def test_fullscreen_true_does_not_match(self):
-        # HyprMod isn't typically fullscreen; rules scoped to
+        # OmaMod isn't typically fullscreen; rules scoped to
         # fullscreen windows shouldn't trigger the warning.
         rule = _rule_with_matchers(
             Matcher("class", ".*"),
             Matcher("fullscreen", "true"),
         )
-        assert not matches_hyprmod(rule)
+        assert not matches_omamod(rule)
 
     def test_title_match_with_known_title(self):
-        rule = _rule_with_matchers(Matcher("title", "HyprMod"))
-        assert matches_hyprmod(rule, hyprmod_title="HyprMod")
-        assert not matches_hyprmod(rule, hyprmod_title="Firefox")
+        rule = _rule_with_matchers(Matcher("title", "OmaMod"))
+        assert matches_omamod(rule, omamod_title="OmaMod")
+        assert not matches_omamod(rule, omamod_title="Firefox")
 
     def test_title_match_without_title_is_conservative(self):
         # When the live title isn't known, title matchers fall back to
         # "could match" so the user sees a warning rather than a
         # silent self-disturbance.
         rule = _rule_with_matchers(Matcher("title", "^Some Specific Title$"))
-        assert matches_hyprmod(rule)
+        assert matches_omamod(rule)
 
     def test_all_matchers_must_match(self):
         # Hyprland AND-combines matchers — a single non-matching
-        # matcher in the rule means HyprMod is not affected.
+        # matcher in the rule means OmaMod is not affected.
         rule = _rule_with_matchers(
             Matcher("class", ".*"),
             Matcher("class", "^(firefox)$"),
         )
-        assert not matches_hyprmod(rule)
+        assert not matches_omamod(rule)
 
     def test_no_matchers_does_not_match(self):
         # A zero-matcher rule is invalid; treat as no-match so we
         # never warn for it.
         rule = _rule_with_matchers()
-        assert not matches_hyprmod(rule)
+        assert not matches_omamod(rule)
 
     def test_empty_value_does_not_match(self):
         # A blank matcher value would never match in Hyprland; don't
         # trigger the warning for a half-typed rule.
         rule = _rule_with_matchers(Matcher("class", ""))
-        assert not matches_hyprmod(rule)
+        assert not matches_omamod(rule)
 
     def test_invalid_regex_does_not_match(self):
         # Hyprland would reject the rule entirely; we err on benign.
         rule = _rule_with_matchers(Matcher("class", "[unclosed"))
-        assert not matches_hyprmod(rule)
+        assert not matches_omamod(rule)
 
     def test_unknown_matcher_is_conservative(self):
         # Plugin matchers / unrecognised keys → assume could match
         # so the warning fires.
         rule = _rule_with_matchers(Matcher("plugin:foo", "bar"))
-        assert matches_hyprmod(rule)
+        assert matches_omamod(rule)
 
     def test_workspace_matcher_is_conservative(self):
         rule = _rule_with_matchers(
@@ -843,8 +843,8 @@ class TestMatchesHyprmod:
             Matcher("workspace", "1"),
         )
         # Workspace-scoped: we can't easily tell which workspace
-        # HyprMod is on, so we keep the warning on.
-        assert matches_hyprmod(rule)
+        # OmaMod is on, so we keep the warning on.
+        assert matches_omamod(rule)
 
 
 # ---------------------------------------------------------------------------
@@ -953,7 +953,7 @@ class TestMatchesWindow:
         assert not matches_window(rule, _window())
 
     def test_unknown_matcher_does_not_match(self):
-        # Conservative direction is reversed vs. matches_hyprmod:
+        # Conservative direction is reversed vs. matches_omamod:
         # here we'd rather skip a window we can't evaluate than
         # mutate it incorrectly.
         rule = _rule_with_matchers(Matcher("plugin:foo", "bar"))
@@ -1375,7 +1375,7 @@ def _make_config_tree(tmp_path: Path) -> tuple[Path, Path]:
     )
     sourced.write_text(f"windowrule = match:class ^(steam)$, no_blur on\nsource = {nested}\n")
     nested.write_text("windowrule = match:class ^(deeply-nested)$, opacity 0.7\n")
-    managed.write_text("windowrule = match:class ^(hyprmod-managed)$, opacity 0.5\n")
+    managed.write_text("windowrule = match:class ^(omamod-managed)$, opacity 0.5\n")
     return root, managed
 
 
@@ -1396,7 +1396,7 @@ class TestLoadExternalWindowRules:
         assert all(ext.source_path != managed for ext in external)
         # And the rule we know lives in the managed file shouldn't surface.
         assert not any(
-            m.value == "^(hyprmod-managed)$" for ext in external for m in ext.rule.matchers
+            m.value == "^(omamod-managed)$" for ext in external for m in ext.rule.matchers
         )
 
     def test_v2_rules_are_migrated_on_load(self, tmp_path):

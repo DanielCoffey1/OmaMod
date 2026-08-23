@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprmod.core import cursor_themes, xcursor
+from omamod.core import cursor_themes, xcursor
 
 
 @pytest.fixture
@@ -137,7 +137,7 @@ class TestCursorPageEnv:
     """Test the env parsing and env-line emission logic without building a GTK widget."""
 
     def test_parse_env_reads_xcursor(self):
-        from hyprmod.pages.cursor import CursorPage
+        from omamod.pages.cursor import CursorPage
 
         sections = {"env": ["env = XCURSOR_THEME,Adwaita", "env = XCURSOR_SIZE,32"]}
         state = CursorPage._parse_env(sections)
@@ -145,25 +145,25 @@ class TestCursorPageEnv:
         assert state.size == 32
 
     def test_parse_env_defaults_when_missing(self):
-        from hyprmod.pages.cursor import _SYSTEM_DEFAULT, CursorPage
+        from omamod.pages.cursor import _SYSTEM_DEFAULT, CursorPage
 
         state = CursorPage._parse_env({})
         assert state.theme == _SYSTEM_DEFAULT
 
     def test_parse_env_ignores_unrelated(self):
-        from hyprmod.pages.cursor import CursorPage
+        from omamod.pages.cursor import CursorPage
 
         sections = {"env": ["env = EDITOR,vim", "env = HYPRCURSOR_THEME,Bibata"]}
         state = CursorPage._parse_env(sections)
         assert state.theme == "Bibata"
 
     def test_has_managed_env_true(self):
-        from hyprmod.pages.cursor import CursorPage
+        from omamod.pages.cursor import CursorPage
 
         assert CursorPage.has_managed_env({"env": ["env = XCURSOR_SIZE,24"]})
 
     def test_has_managed_env_false(self):
-        from hyprmod.pages.cursor import CursorPage
+        from omamod.pages.cursor import CursorPage
 
         assert not CursorPage.has_managed_env({"env": ["env = EDITOR,vim"]})
 
@@ -171,8 +171,8 @@ class TestCursorPageEnv:
 @pytest.fixture
 def cursor_page(theme_tmpdir, monkeypatch):
     """CursorPage constructed without a GTK window (widget not built)."""
-    from hyprmod.core import cursor_themes as ct_mod
-    from hyprmod.pages.cursor import CursorPage
+    from omamod.core import cursor_themes as ct_mod
+    from omamod.pages.cursor import CursorPage
 
     themes = [
         ct_mod.CursorTheme(
@@ -190,7 +190,7 @@ def cursor_page(theme_tmpdir, monkeypatch):
             has_hyprcursor=True,
         ),
     ]
-    monkeypatch.setattr("hyprmod.pages.cursor.discover", lambda: themes)
+    monkeypatch.setattr("omamod.pages.cursor.discover", lambda: themes)
     return CursorPage(window=None, saved_sections={})
 
 
@@ -231,7 +231,7 @@ class TestGetEnvLines:
 
 class TestSearchEntries:
     def test_entries_present(self):
-        from hyprmod.pages.cursor import CursorPage
+        from omamod.pages.cursor import CursorPage
 
         entries = CursorPage.get_search_entries()
         assert len(entries) >= 1
@@ -241,7 +241,7 @@ class TestSearchEntries:
 
 class TestCursorUndoMerge:
     def test_consecutive_entries_merge(self):
-        from hyprmod.core.undo import CursorUndoEntry, UndoManager
+        from omamod.core.undo import CursorUndoEntry, UndoManager
 
         mgr = UndoManager()
         mgr.push(CursorUndoEntry("sys", 24, "Adwaita", 24))
@@ -253,7 +253,7 @@ class TestCursorUndoMerge:
         assert merged.new_theme == "Adwaita" and merged.new_size == 32
 
     def test_merge_collapses_to_noop(self):
-        from hyprmod.core.undo import CursorUndoEntry, UndoManager
+        from omamod.core.undo import CursorUndoEntry, UndoManager
 
         mgr = UndoManager()
         mgr.push(CursorUndoEntry("sys", 24, "Adwaita", 32))

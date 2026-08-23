@@ -12,7 +12,7 @@ import pkgutil
 
 import pytest
 
-import hyprmod
+import omamod
 
 
 def _walk_package(package) -> list[str]:
@@ -22,7 +22,7 @@ def _walk_package(package) -> list[str]:
     ]
 
 
-ALL_MODULES = [hyprmod.__name__, *_walk_package(hyprmod)]
+ALL_MODULES = [omamod.__name__, *_walk_package(omamod)]
 
 
 @pytest.mark.parametrize("module", ALL_MODULES)

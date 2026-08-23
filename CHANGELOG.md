@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to HyprMod will be documented in this file.
+All notable changes to OmaMod will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Initial Omarchy Quattro integration: installation/version and config-path discovery,
+  validated `shell.json` loading, built-in Quickshell plugin discovery, and a tracked
+  shell editor for the bar, ordered widgets, and idle timing with atomic backup saves
 - Plugins page for configuring Hyprland plugins: a schema-driven UI for natively supported plugins (starting with Hypr Dynamic Cursors) plus a list editor for arbitrary `plugin { … }` settings, with live-apply, detection of plugin settings from your existing config, and a prompt to add `hyprpm reload` to autostart when a supported plugin is not loaded (#60)
 - The window rule dialog supports multiple actions per rule: actions are a dynamic list of blocks that can be added and removed individually, instead of a single action per rule; anonymous rules with multiple effects now also load as one rule instead of splitting into separate entries (#57, #58)
 - The keybind dialog's "Run command" action can pick from installed apps: a search button next to the Command field opens the same app picker used by autostart entries, filling the field with the selected app's command
@@ -26,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Recording a shortcut while a secondary keyboard layout is active no longer produces a bind that never fires; unless `resolve_binds_by_sym` is set, Hyprland resolves binds through the first layout in `input:kb_layout` regardless of which one is active, so on `cz,us` the number row key recorded as `2` from the us layout is now recorded as `ecaron` (#73)
 - The "Resize window" keybind action now takes a width and a height with a relative/exact mode picker, instead of a free-text argument field. It sits among direction-picker actions, so the old field invited a direction letter that Hyprland cannot resize by and the bind failed to apply. Percentage values keep the text field, since they have no spin-button form (#70)
 - Ten keybind actions that had no Lua translation, among them "Move window or group", "Pass key to window" and "Lock all groups", no longer fail with "No Lua mapping" in Lua mode; requires hyprland-config 0.9.13 (#74)
-- The installed desktop entry launches from app menus and docks again: `Exec` now points at the absolute path of the hyprmod binary, since GUI launchers often start without `~/.local/bin` on `$PATH` (#67)
+- The installed desktop entry launches from app menus and docks again: `Exec` now points at the absolute path of the omamod binary, since GUI launchers often start without `~/.local/bin` on `$PATH` (#67)
 - Window rules with multiple effects no longer lose every effect after the first when saved in Lua mode; rule lines are now normalized so the Lua serializer emits all effects (#60)
 - Changing a condition from a boolean type (like `xwayland`) to a text type (like `initial_class`) no longer leaves the literal string `"false"` in the value field (#56)
 
@@ -34,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Command-line profile switching (#50): `hyprmod profile apply <name>` switches profiles without opening the window (bindable to a keybind or scriptable), `hyprmod profile next` / `previous` cycle through them alphabetically (wrapping around, great for a single keybind), and `hyprmod profile list` shows the saved profiles with the active one marked. The profile list, in the app and on the command line, is now ordered alphabetically
+- Command-line profile switching (#50): `omamod profile apply <name>` switches profiles without opening the window (bindable to a keybind or scriptable), `omamod profile next` / `previous` cycle through them alphabetically (wrapping around, great for a single keybind), and `omamod profile list` shows the saved profiles with the active one marked. The profile list, in the app and on the command line, is now ordered alphabetically
 - Multiple keyboard layouts (#44): the Keyboard layouts row opens a dialog to add, reorder, edit, and remove input sources (a layout plus its variant), written to `kb_layout` and `kb_variant`
 
 ### Changed
@@ -45,13 +48,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Changing the active or inactive window border color in Lua mode no longer fails with an `invalid color` error; a single-color border was sent to Hyprland with a redundant `0deg` angle that its Lua config manager rejected (#43)
 - Migrating a `hyprland.conf` to Lua no longer drops or breaks keybinds: concatenated and mixed-case modifiers (`SUPERSHIFT`, `Alt`) now decompose into canonical tokens, and nested `match { … }` blocks in block-form `windowrule`/`layerrule` nest correctly instead of being rejected (#45)
-- Disabling a monitor no longer makes it vanish from the Monitors page; hyprmod now reads disabled outputs too, so a turned-off monitor stays listed and can be switched back on (https://github.com/BlueManCZ/hyprland-socket/pull/2)
+- Disabling a monitor no longer makes it vanish from the Monitors page; omamod now reads disabled outputs too, so a turned-off monitor stays listed and can be switched back on (https://github.com/BlueManCZ/hyprland-socket/pull/2)
 - Re-enabling a disabled monitor no longer overlaps or snaps onto another monitor, comes back at its preferred mode when Hyprland reports `0x0` after a reboot, and no longer crashes the Monitors page with `scales must not be empty` (#46)
 - Workspace rules in generated Lua configs now write the workspace selector as a string (`workspace = "1"` instead of `workspace = 1`); `hl.workspace_rule` declares the field as a string, and the integer form relied on Lua's implicit coercion and was flagged by lua-language-server (#48)
 - "Refresh monitors" no longer discards unsaved monitor changes and clears the pending-changes indicator
 - The workspace rule dialog's appearance overrides are now single "Use global / On / Off" dropdowns; the previous override-switch-plus-value-switch pair could keep showing "On" after the value was switched off
 - Binds using the `global` dispatcher (app-registered global shortcuts, e.g. `bind = SUPER, period, global, caelestia:emoji`) no longer fail to apply in Lua mode; the dispatcher had no Lua mapping (#49)
-- The first-run setup dialog no longer reappears when HyprMod's include line lives in a sourced sub-file rather than directly in `hyprland.lua` / `hyprland.conf`; detection now follows the whole `source` / `require` / `dofile` chain instead of inspecting only the top-level entrypoint (#51)
+- The first-run setup dialog no longer reappears when OmaMod's include line lives in a sourced sub-file rather than directly in `hyprland.lua` / `hyprland.conf`; detection now follows the whole `source` / `require` / `dofile` chain instead of inspecting only the top-level entrypoint (#51)
 - Migrating to Lua no longer breaks keybinds that use a modifier variable (`$shiftMod = $mainMod SHIFT`); the variable now joins its modifiers with `+` instead of leaking a space-separated `SUPER SHIFT` blob that Hyprland reads as a single unknown keysym (#52)
 - Migrating to Lua no longer breaks workspace `layoutopt` rules; `layoutopt:direction:right` now becomes a nested `layout_opts` table instead of a flat string that `hl.workspace_rule` rejects (#53)
 
@@ -65,16 +68,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Per-monitor HDR controls — expanded Color Management presets (Auto/sRGB/Adobe/Wide/EDID/HDR/HDR EDID), SDR Brightness/Saturation sliders, advanced SDR/HDR luminance sliders, lock-step luminance controls, and safe defaults for first-time HDR setup (#29)
 - Workspaces page — manage `workspace` rules with live preview and live IPC apply (#31)
 - Deprecation assistant — detect and migrate deprecated Hyprland syntax with explicit user confirmation and timestamped backups
-- Convenience installer (`install.sh`) and `hyprmod --install` / `--uninstall` flags — `pipx`/`uv tool` installs now register a desktop launcher entry and icon under `$XDG_DATA_HOME`, with first-launch self-registration as a fallback
+- Convenience installer (`install.sh`) and `omamod --install` / `--uninstall` flags — `pipx`/`uv tool` installs now register a desktop launcher entry and icon under `$XDG_DATA_HOME`, with first-launch self-registration as a fallback
 - Optional Name and Enabled fields in the window and layer rule dialogs for Hyprland's block-form / Lua named rules
-- "Report a bug" link in Help menu and error toasts — opens prefilled GitHub issues with HyprMod version, Hyprland version, config language, and install method
+- "Report a bug" link in Help menu and error toasts — opens prefilled GitHub issues with OmaMod version, Hyprland version, config language, and install method
 
 ### Changed
 
 - Bind dialog's Manual Edit modifier picker is a compact two-row chip strip instead of stacked switch rows
 - Options unavailable on the running Hyprland version are hidden instead of greyed-out; group headers collapse when every row in the group is unavailable
 - Profiles transcode on activation — saving in Hyprlang then activating in Lua (or vice-versa) just works
-- HyprMod no longer auto-migrates deprecated syntax silently on save; migrations are surfaced via the new deprecation assistant and require explicit user confirmation
+- OmaMod no longer auto-migrates deprecated syntax silently on save; migrations are surfaced via the new deprecation assistant and require explicit user confirmation
 
 ### Fixed
 
@@ -86,7 +89,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Lua migration preserves Hyprlang `$var` references as named Lua locals instead of inlining their values or emitting literal `"$var"` strings that Hyprland rejected on reload (#38)
 - Deleting or disabling a window rule with `float`, `tile`, `pin`, `fullscreen`, or `maximize` now reverts the effect on matching open windows instead of waiting for the next Hyprland reload
 - Per-monitor VRR `Off` now writes `vrr, 0` and actually disables VRR; a new `Use global` option preserves the previous omit-the-clause behavior (#39)
-- Window and layer rules now apply correctly on Hyprland < 0.53 and < 0.54, which expect the pre-v3 `windowrulev2` / `layerrule = effect, namespace` grammar; the v3 `match:` form hyprmod previously always emitted was rejected with `Invalid rulev2 found` (#41)
+- Window and layer rules now apply correctly on Hyprland < 0.53 and < 0.54, which expect the pre-v3 `windowrulev2` / `layerrule = effect, namespace` grammar; the v3 `match:` form omamod previously always emitted was rejected with `Invalid rulev2 found` (#41)
 
 ## [0.2.0] - 2026-05-07
 
@@ -119,7 +122,7 @@ Initial release.
 ### Added
 
 - Native GTK4/libadwaita settings app for Hyprland with live preview via IPC
-- Config isolation — HyprMod writes only to its own `hyprland-gui.conf`; the user's `hyprland.conf` is never modified
+- Config isolation — OmaMod writes only to its own `hyprland-gui.conf`; the user's `hyprland.conf` is never modified
 - Undo/redo with Ctrl+Z
 - Profiles — save, name, and share complete configurations as `.conf` files
 - Config DNA — a unique visual fingerprint per profile
@@ -137,7 +140,7 @@ Initial release.
 - Automatic migration of deprecated Hyprland syntax on save
 - Desktop integration: application icon, `.desktop` file, and AppStream metainfo
 
-[0.4.0]: https://github.com/BlueManCZ/hyprmod/releases/tag/v0.4.0
-[0.3.0]: https://github.com/BlueManCZ/hyprmod/releases/tag/v0.3.0
-[0.2.0]: https://github.com/BlueManCZ/hyprmod/releases/tag/v0.2.0
-[0.1.0]: https://github.com/BlueManCZ/hyprmod/releases/tag/v0.1.0
+[0.4.0]: https://github.com/DanielCoffey1/OmaMod/releases/tag/v0.4.0
+[0.3.0]: https://github.com/DanielCoffey1/OmaMod/releases/tag/v0.3.0
+[0.2.0]: https://github.com/DanielCoffey1/OmaMod/releases/tag/v0.2.0
+[0.1.0]: https://github.com/DanielCoffey1/OmaMod/releases/tag/v0.1.0

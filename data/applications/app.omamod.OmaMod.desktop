@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=OmaMod
+GenericName=Hyprland Settings
+Comment=A native GTK4/libadwaita settings app for Hyprland
+Exec=omamod
+Icon=app.omamod.OmaMod
+Terminal=false
+Categories=Settings;DesktopSettings;GTK;
+Keywords=hyprland;compositor;wayland;configuration;monitors;keybinds;
+StartupNotify=true
+StartupWMClass=app.omamod.OmaMod

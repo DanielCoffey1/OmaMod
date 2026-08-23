@@ -1,7 +1,7 @@
 """Lua-mode integration tests.
 
 Hyprland 0.55.0 made Lua the default config language. When the user has
-``~/.config/hypr/hyprland.lua`` present, hyprmod must:
+``~/.config/hypr/hyprland.lua`` present, omamod must:
 
 - Write its managed file as ``hyprland-gui.lua`` (not ``.conf``).
 - Inject a ``require("…")`` / ``dofile("…")`` include line into
@@ -14,7 +14,7 @@ from types import SimpleNamespace
 import pytest
 from hyprland_config import LuaReaderError, load_lua
 
-from hyprmod.core import config, setup
+from omamod.core import config, setup
 
 
 @pytest.fixture
@@ -180,7 +180,7 @@ class TestRunSetup:
         # sub-files, not dofile()'d ones.
         assert 'require("hyprland-gui")' in out
         assert "dofile(" not in out
-        assert "# HyprMod managed settings" not in out, (
+        assert "# OmaMod managed settings" not in out, (
             "Lua entrypoint must use Lua-style `--` comments, not Hyprlang `#`"
         )
 
@@ -275,7 +275,7 @@ class TestNeedsSetup:
         # ``dofile``. Detection must accept that form, otherwise the
         # onboarding dialog re-appears and offers to add a duplicate
         # include line.
-        lua_mode.user_lua.write_text('-- HyprMod managed settings\nrequire("hyprland-gui")\n')
+        lua_mode.user_lua.write_text('-- OmaMod managed settings\nrequire("hyprland-gui")\n')
         # Make the target a real file so .resolve() doesn't matter
         # either way.
         lua_mode.managed_lua.write_text("")
@@ -344,7 +344,7 @@ class TestMigrateConfigPathLua:
     """``migrate_config_path`` rewrites the existing include line in place."""
 
     def test_rewrites_dofile_to_require(self, lua_mode, tmp_path) -> None:
-        # Legacy include line: hyprmod previously wrote ``dofile("/abs")``.
+        # Legacy include line: omamod previously wrote ``dofile("/abs")``.
         # After a path change the new include must use ``require`` (the
         # default managed path is reachable by module name) so autoreload
         # tracks it.
@@ -455,7 +455,7 @@ class TestEnsureManagedPathMatchesMode:
 
     Covers the failure mode where a custom ``config-path`` GSetting was
     set under one config language and the user later switched Hyprland
-    to the other — hyprmod would otherwise silently write the wrong
+    to the other — omamod would otherwise silently write the wrong
     format to a file the live compositor never loads.
     """
 
@@ -542,7 +542,7 @@ class TestEnsureManagedPathMatchesMode:
         def boom(*_args, **_kwargs):
             raise OSError("disk full")
 
-        monkeypatch.setattr("hyprmod.core.config.atomic_write", boom)
+        monkeypatch.setattr("omamod.core.config.atomic_write", boom)
         assert config.ensure_managed_path_matches_mode(str(stored)) is None
         assert not lua.exists()
 
@@ -557,29 +557,29 @@ class TestMigrationActionable:
     """
 
     def test_actionable_in_hyprlang_mode_on_055(self, hyprlang_mode) -> None:
-        from hyprmod.ui.lua_migration_controller import _migration_actionable
+        from omamod.ui.lua_migration_controller import _migration_actionable
 
         assert _migration_actionable("0.55.0") is True
 
     def test_actionable_in_hyprlang_mode_on_newer(self, hyprlang_mode) -> None:
-        from hyprmod.ui.lua_migration_controller import _migration_actionable
+        from omamod.ui.lua_migration_controller import _migration_actionable
 
         assert _migration_actionable("0.56.0") is True
 
     def test_not_actionable_in_lua_mode(self, lua_mode) -> None:
-        from hyprmod.ui.lua_migration_controller import _migration_actionable
+        from omamod.ui.lua_migration_controller import _migration_actionable
 
         # User is already on Lua — the wizard refuses to run, action
         # should be greyed out.
         assert _migration_actionable("0.55.0") is False
 
     def test_not_actionable_on_pre_055(self, hyprlang_mode) -> None:
-        from hyprmod.ui.lua_migration_controller import _migration_actionable
+        from omamod.ui.lua_migration_controller import _migration_actionable
 
         assert _migration_actionable("0.54.0") is False
 
     def test_not_actionable_on_unknown_version(self, hyprlang_mode) -> None:
-        from hyprmod.ui.lua_migration_controller import _migration_actionable
+        from omamod.ui.lua_migration_controller import _migration_actionable
 
         assert _migration_actionable(None) is False
         assert _migration_actionable("") is False

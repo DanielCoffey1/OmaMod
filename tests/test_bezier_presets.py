@@ -2,7 +2,7 @@
 
 from hyprland_state import HYPRLAND_NATIVE_CURVES
 
-from hyprmod.data.bezier_presets import BUILTIN_PRESETS, cubic_bezier, ease
+from omamod.data.bezier_presets import BUILTIN_PRESETS, cubic_bezier, ease
 
 
 class TestCubicBezier:

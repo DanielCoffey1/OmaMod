@@ -1,7 +1,7 @@
-"""Tests for :class:`hyprmod.core.state.AppState`.
+"""Tests for :class:`omamod.core.state.AppState`.
 
 AppState is the per-option state machine behind the whole editor: it
-tracks live/saved/default values and the "managed by hyprmod" flag, and
+tracks live/saved/default values and the "managed by omamod" flag, and
 those two axes together drive the unsaved-changes banner, the pending
 list, and what gets written on save. The invariants are subtle enough to
 deserve isolated coverage:
@@ -25,8 +25,8 @@ from hyprland_config import value_to_conf
 from hyprland_socket import HyprlandError
 from hyprland_state import HyprlandState
 
-from hyprmod.core.state import AppState
-from hyprmod.core.undo import OptionChange
+from omamod.core.state import AppState
+from omamod.core.undo import OptionChange
 
 
 class FakeHypr:

@@ -13,7 +13,7 @@ For installation and usage instructions see the [README](README.md#-nix--nixos-1
 ## Updating to a new release
 
 The five `hyprland-*` deps are exposed via `passthru` and are independently
-addressable for `nix-update` as `hyprmod.<dep>`. Each dep uses
+addressable for `nix-update` as `omamod.<dep>`. Each dep uses
 `buildPythonPackage rec` with `tag = "v${version}"` so `nix-update` rewrites
 both the version string and the hash in one step.
 
@@ -28,7 +28,7 @@ still runs offline.
 
 ```bash
 NIX_PATH=nixpkgs=flake:nixpkgs \
-  nix-update --use-update-script --flake hyprmod
+  nix-update --use-update-script --flake omamod
 ```
 
 > **NIX_PATH caveat.** In flake mode `nix-update --use-update-script` uses
@@ -53,20 +53,20 @@ Look for bumps in the `>=X.Y.Z` floors of the five `hyprland-*` entries.
 **2. For each dep whose floor changed, run (substitute the real version):**
 
 ```bash
-nix-update --flake --version 0.9.15  hyprmod.hyprland-config
-nix-update --flake --version 0.12.3  hyprmod.hyprland-socket
-nix-update --flake --version 0.6.4   hyprmod.hyprland-schema
-nix-update --flake --version 0.8.1   hyprmod.hyprland-monitors
-nix-update --flake --version 0.4.4   hyprmod.hyprland-state
+nix-update --flake --version 0.9.15  omamod.hyprland-config
+nix-update --flake --version 0.12.3  omamod.hyprland-socket
+nix-update --flake --version 0.6.4   omamod.hyprland-schema
+nix-update --flake --version 0.8.1   omamod.hyprland-monitors
+nix-update --flake --version 0.4.4   omamod.hyprland-state
 ```
 
-Each command rewrites both `version` and `hash` in `nix/hyprmod.nix` for that
+Each command rewrites both `version` and `hash` in `nix/omamod.nix` for that
 dep. Deps whose floor did not change need no update.
 
-**3. Bump the hyprmod version itself** (no hash — `src = self`):**
+**3. Bump the omamod version itself** (no hash — `src = self`):**
 
 ```bash
-nix-update --flake --version 0.5.0 hyprmod
+nix-update --flake --version 0.5.0 omamod
 ```
 
 ### After updating (both options)
@@ -80,8 +80,8 @@ nix flake update
 **Verify the build:**
 
 ```bash
-nix build .#hyprmod
-./result/bin/hyprmod --version
+nix build .#omamod
+./result/bin/omamod --version
 ```
 
 **Verify the overlay:**
@@ -91,7 +91,7 @@ nix build --impure --expr '
   let
     flake = builtins.getFlake (builtins.toString ./.);
     pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux;
-  in (pkgs.extend flake.overlays.default).hyprmod
+  in (pkgs.extend flake.overlays.default).omamod
 '
 ```
 
@@ -100,7 +100,7 @@ nix build --impure --expr '
 ```
 nix: update to vX.Y.Z
 
-Bump hyprmod to vX.Y.Z and update hashes for <changed deps>.
+Bump omamod to vX.Y.Z and update hashes for <changed deps>.
 Regenerate flake.lock.
 ```
 
@@ -108,7 +108,7 @@ Regenerate flake.lock.
 
 ## Hash reference
 
-Every pinned package in `nix/hyprmod.nix` and the command to regenerate its hash:
+Every pinned package in `nix/omamod.nix` and the command to regenerate its hash:
 
 | Package | Repo |
 |---|---|
@@ -128,14 +128,14 @@ nix run nixpkgs#nix-prefetch-github -- OWNER REPO --rev vX.Y.Z
 
 ## Troubleshooting
 
-**`error: attribute 'hyprmod' missing`**
+**`error: attribute 'omamod' missing`**
 You either haven't added the overlay or haven't passed `inputs` into the module.
-Make sure `nixpkgs.overlays = [ inputs.hyprmod.overlays.default ]` is evaluated
-before the module that references `pkgs.hyprmod`.
+Make sure `nixpkgs.overlays = [ inputs.omamod.overlays.default ]` is evaluated
+before the module that references `pkgs.omamod`.
 
 **`error: hash mismatch in fixed-output derivation`**
-A `hyprland-*` dep was bumped but its hash in `nix/hyprmod.nix` was not updated.
-Run the relevant `nix-update --flake --version X.Y.Z hyprmod.<dep>` command from
+A `hyprland-*` dep was bumped but its hash in `nix/omamod.nix` was not updated.
+Run the relevant `nix-update --flake --version X.Y.Z omamod.<dep>` command from
 Option B above.
 
 **App launches but Lua config support is broken**

@@ -14,16 +14,16 @@
           pkgs = nixpkgs.legacyPackages.${system};
         in
         {
-          hyprmod = pkgs.callPackage ./nix/hyprmod.nix { src = self; };
-          default = self.packages.${system}.hyprmod;
+          omamod = pkgs.callPackage ./nix/omamod.nix { src = self; };
+          default = self.packages.${system}.omamod;
         }
       );
 
-      # Overlay that injects hyprmod into a nixpkgs package set.
+      # Overlay that injects omamod into a nixpkgs package set.
       # Add to nixpkgs.overlays in your NixOS or home-manager config to make
-      # pkgs.hyprmod available everywhere without threading the flake input.
+      # pkgs.omamod available everywhere without threading the flake input.
       overlays.default = final: _prev: {
-        hyprmod = final.callPackage ./nix/hyprmod.nix { src = self; };
+        omamod = final.callPackage ./nix/omamod.nix { src = self; };
       };
     };
 }

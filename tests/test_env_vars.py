@@ -4,14 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprmod.core import config
-from hyprmod.core.change_tracking import (
+from omamod.core import config
+from omamod.core.change_tracking import (
     count_pending_changes,
     detect_reorder,
     drop_target_idx,
     iter_item_changes,
 )
-from hyprmod.core.env_vars import (
+from omamod.core.env_vars import (
     RESERVED_NAMES,
     EnvVar,
     ExternalEnvVar,
@@ -22,7 +22,7 @@ from hyprmod.core.env_vars import (
     parse_env_lines,
     serialize,
 )
-from hyprmod.core.ownership import SavedList
+from omamod.core.ownership import SavedList
 
 # ---------------------------------------------------------------------------
 # Parsing
@@ -154,7 +154,7 @@ class TestSerialize:
 
 class TestReservedNames:
     """The four cursor-managed names live in :data:`RESERVED_NAMES` and
-    must stay in sync with :mod:`hyprmod.pages.cursor`."""
+    must stay in sync with :mod:`omamod.pages.cursor`."""
 
     def test_cursor_vars_are_reserved(self):
         for name in ("XCURSOR_THEME", "XCURSOR_SIZE", "HYPRCURSOR_THEME", "HYPRCURSOR_SIZE"):
@@ -170,7 +170,7 @@ class TestReservedNames:
         # would silently disagree about ownership of an env var. This
         # test pins the union so any future addition triggers a
         # deliberate decision.
-        from hyprmod.pages.cursor import _MANAGED_VARS, _SIZE_VARS, _THEME_VARS
+        from omamod.pages.cursor import _MANAGED_VARS, _SIZE_VARS, _THEME_VARS
 
         assert _MANAGED_VARS == RESERVED_NAMES
         assert set(_THEME_VARS) | set(_SIZE_VARS) == RESERVED_NAMES

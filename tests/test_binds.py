@@ -4,7 +4,7 @@ from gi.repository import Adw
 from hyprland_config import BindData, Document, parse_string
 from hyprland_socket import MOD_BITS, Bind
 
-from hyprmod.binds import (
+from omamod.binds import (
     BIND_TYPES,
     BINDM_DISPATCHERS,
     CATEGORY_BY_ID,
@@ -23,8 +23,8 @@ from hyprmod.binds import (
     format_bind_action,
     live_bind_to_data,
 )
-from hyprmod.binds.dialog import _build_resize_arg, _parse_resize_arg
-from hyprmod.binds.gdk_modifiers import keysym_name
+from omamod.binds.dialog import _build_resize_arg, _parse_resize_arg
+from omamod.binds.gdk_modifiers import keysym_name
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -710,7 +710,7 @@ class TestBindEditDialog:
         gi.require_version("Gtk", "4.0")
         from gi.repository import Adw
 
-        from hyprmod.binds.dialog import BindEditDialog
+        from omamod.binds.dialog import BindEditDialog
 
         Adw.init()
 

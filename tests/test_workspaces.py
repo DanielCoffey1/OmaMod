@@ -7,8 +7,8 @@ trip through the model; unknown tokens survive via the ``extra`` list so
 plugin / future-Hyprland fields aren't lost on edit.
 """
 
-from hyprmod.core import config
-from hyprmod.core.workspaces import (
+from omamod.core import config
+from omamod.core.workspaces import (
     WORKSPACE_RULE_KEYWORDS,
     WorkspaceRule,
     matches_workspace,
@@ -304,8 +304,8 @@ class TestSectionIntegration:
         assert config.KEYWORD_WORKSPACE in WORKSPACE_RULE_KEYWORDS
 
     def test_managed_section_detection(self) -> None:
-        # Verify the workspace keyword is in hyprmod's managed-keyword
+        # Verify the workspace keyword is in omamod's managed-keyword
         # catalogue so ``read_all_sections`` collects it like the others.
-        from hyprmod.core.config import _is_managed_keyword
+        from omamod.core.config import _is_managed_keyword
 
         assert _is_managed_keyword(config.KEYWORD_WORKSPACE)

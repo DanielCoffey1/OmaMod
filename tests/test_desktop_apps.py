@@ -7,7 +7,7 @@ unit-test directly. We test the pure helpers and dataclass instead.
 
 import pytest
 
-from hyprmod.core.desktop_apps import DesktopApp, match_command, strip_field_codes
+from omamod.core.desktop_apps import DesktopApp, match_command, strip_field_codes
 
 
 class TestStripFieldCodes:

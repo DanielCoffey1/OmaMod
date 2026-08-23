@@ -3,15 +3,15 @@
 from pathlib import Path
 from urllib.parse import ParseResult, parse_qs, urlparse
 
-from hyprmod.core import config
-from hyprmod.core.bug_report import (
+from omamod.core import config
+from omamod.core.bug_report import (
     ISSUE_URL,
     REPO_URL,
     _classify_install,
     _scrub_user,
     build_bug_report_url,
     detect_install_source,
-    hyprmod_version,
+    omamod_version,
 )
 
 
@@ -37,7 +37,7 @@ class TestBody:
         _, query = _parse(url)
         body = query["body"]
         assert "**Environment**" in body
-        assert "- HyprMod:" in body
+        assert "- OmaMod:" in body
         assert "- Hyprland (running): 0.55.1" in body
         assert "- Hyprland schema (bundled):" in body
         assert "- Config language: Hyprlang" in body
@@ -125,22 +125,22 @@ class TestConfigMode:
 
 class TestInstallDetection:
     def test_pipx_layout(self):
-        p = "/home/u/.local/share/pipx/venvs/hyprmod/lib/python3.12/site-packages/hyprmod"
+        p = "/home/u/.local/share/pipx/venvs/omamod/lib/python3.12/site-packages/omamod"
         assert _classify_install(p, in_venv=True) == "pipx"
 
     def test_uv_tool_layout(self):
-        p = "/home/u/.local/share/uv/tools/hyprmod/lib/python3.12/site-packages/hyprmod"
+        p = "/home/u/.local/share/uv/tools/omamod/lib/python3.12/site-packages/omamod"
         assert _classify_install(p, in_venv=True) == "uv tool"
 
     def test_source_checkout_not_in_site_packages(self):
-        assert _classify_install("/home/u/src/hyprmod/hyprmod", in_venv=True) == "source checkout"
+        assert _classify_install("/home/u/src/omamod/omamod", in_venv=True) == "source checkout"
 
     def test_distro_package_in_base_site_packages(self):
-        p = "/usr/lib/python3.12/site-packages/hyprmod"
+        p = "/usr/lib/python3.12/site-packages/omamod"
         assert _classify_install(p, in_venv=False) == "system package"
 
     def test_unrecognized_venv_is_unknown(self):
-        p = "/home/u/myenv/lib/python3.12/site-packages/hyprmod"
+        p = "/home/u/myenv/lib/python3.12/site-packages/omamod"
         assert _classify_install(p, in_venv=True) == "unknown"
 
     def test_detect_returns_known_label(self):
@@ -157,36 +157,36 @@ class TestInstallDetection:
         url = build_bug_report_url()
         _, query = _parse(url)
         body = query["body"]
-        assert f"- HyprMod: {hyprmod_version()} (" in body
+        assert f"- OmaMod: {omamod_version()} (" in body
         assert "- Install path: `" in body
 
 
 class TestUsernameScrub:
     def test_username_segment_replaced(self):
-        assert _scrub_user("/opt/ivo/venv/hyprmod", "ivo") == "/opt/<user>/venv/hyprmod"
+        assert _scrub_user("/opt/ivo/venv/omamod", "ivo") == "/opt/<user>/venv/omamod"
 
     def test_symlinked_home_path_scrubbed(self):
-        assert _scrub_user("/data/ivo/src/hyprmod", "ivo") == "/data/<user>/src/hyprmod"
+        assert _scrub_user("/data/ivo/src/omamod", "ivo") == "/data/<user>/src/omamod"
 
     def test_substring_not_over_redacted(self):
-        assert _scrub_user("~/projects/ivory/hyprmod", "ivo") == "~/projects/ivory/hyprmod"
+        assert _scrub_user("~/projects/ivory/omamod", "ivo") == "~/projects/ivory/omamod"
 
     def test_collapsed_home_path_unchanged(self):
-        path = "~/PycharmProjects/hyprmod/hyprmod"
+        path = "~/PycharmProjects/omamod/omamod"
         assert _scrub_user(path, "ivo") == path
 
     def test_system_path_unchanged(self):
-        path = "/usr/lib/python3.12/site-packages/hyprmod"
+        path = "/usr/lib/python3.12/site-packages/omamod"
         assert _scrub_user(path, "ivo") == path
 
     def test_empty_username_is_noop(self):
-        assert _scrub_user("/data/ivo/hyprmod", "") == "/data/ivo/hyprmod"
+        assert _scrub_user("/data/ivo/omamod", "") == "/data/ivo/omamod"
 
     def test_report_scrubs_out_of_home_username(self, gui_conf_tmp, monkeypatch):
         user = Path.home().name
         monkeypatch.setattr(
-            "hyprmod.core.bug_report.running_package_dir",
-            lambda: Path(f"/opt/{user}/venv/lib/python3.12/site-packages/hyprmod"),
+            "omamod.core.bug_report.running_package_dir",
+            lambda: Path(f"/opt/{user}/venv/lib/python3.12/site-packages/omamod"),
         )
         url = build_bug_report_url()
         _, query = _parse(url)

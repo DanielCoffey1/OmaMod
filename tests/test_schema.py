@@ -2,7 +2,7 @@
 
 import pytest
 
-from hyprmod.core.schema import _drop_unavailable, load_schema
+from omamod.core.schema import _drop_unavailable, load_schema
 
 VALID_TYPES = {
     "bool",

@@ -1,6 +1,6 @@
-# Contributing to HyprMod
+# Contributing to OmaMod
 
-Thanks for your interest in contributing! HyprMod is a growing project and PRs are welcome.
+Thanks for your interest in contributing! OmaMod is a growing project and PRs are welcome.
 
 ## Development setup
 
@@ -13,10 +13,10 @@ libcairo2-dev libgirepository-2.0-dev libgtk-4-dev libadwaita-1-dev gir1.2-gnome
 Then:
 
 ```bash
-git clone https://github.com/BlueManCZ/hyprmod.git
-cd hyprmod
+git clone https://github.com/DanielCoffey1/OmaMod.git
+cd omamod
 uv sync
-uv run hyprmod
+uv run omamod
 ```
 
 Requires Python 3.12+ and a running Hyprland instance for full manual testing.
@@ -28,15 +28,15 @@ Use `uv` for everything. Never `pip`, never the system Python.
 Run the same four checks that CI runs:
 
 ```bash
-uv run ruff check --fix hyprmod/ tests/
-uv run ruff format hyprmod/ tests/
-uv run pyright hyprmod/ tests/
+uv run ruff check --fix omamod/ tests/
+uv run ruff format omamod/ tests/
+uv run pyright omamod/ tests/
 uv run pytest tests/ -v
 ```
 
 All four must pass before your PR can be merged. Run them before every push, not just once at the end. Don't lean on CI to catch formatting, lint, or type errors after the fact.
 
-For UI changes, also run `uv run hyprmod` against a live Hyprland and exercise the page you touched. Whole classes of bug (empty dialogs, stale state on first render, exceptions escaping GTK callbacks) only surface at runtime, and the checks above will not catch them. In the PR, say what you verified by hand.
+For UI changes, also run `uv run omamod` against a live Hyprland and exercise the page you touched. Whole classes of bug (empty dialogs, stale state on first render, exceptions escaping GTK callbacks) only surface at runtime, and the checks above will not catch them. In the PR, say what you verified by hand.
 
 New pure logic under `core/` should ship with tests in `tests/`, following the existing class-based style. GTK page and widget code does not need unit tests.
 
@@ -90,7 +90,7 @@ Things to avoid:
 
 - Check the [Roadmap](README.md#-roadmap) before proposing new features.
 - For larger changes, open an issue first so we can discuss the approach.
-- System settings (Wi-Fi, Bluetooth, theming, printing, etc.) are out of scope; see [#15](https://github.com/BlueManCZ/hyprmod/issues/15).
+- Keep proposed features focused on Hyprland, Omarchy Shell, and Omarchy desktop customization.
 
 ## The `hyprland-*` library stack
 
@@ -105,7 +105,7 @@ Parsing, IPC, schema, and state logic live in separate repositories under [BlueM
 
 If your change belongs in one of those libraries (parsing, IPC, schema data, etc.), please open the PR in that repository instead.
 
-If you need a new field, behavior, or type from one of them inside hyprmod:
+If you need a new field, behavior, or type from one of them inside omamod:
 
 1. Add it upstream first.
 2. Bump the pin in `pyproject.toml`.
@@ -117,7 +117,7 @@ Don't guess Hyprland's runtime behavior. Assumptions about the Lua or IPC API (w
 
 ## Reporting bugs
 
-Open a [GitHub issue](https://github.com/BlueManCZ/hyprmod/issues) and include:
+Open a [GitHub issue](https://github.com/DanielCoffey1/OmaMod/issues) and include:
 
 - Hyprland version (`hyprctl version`)
 - Steps to reproduce

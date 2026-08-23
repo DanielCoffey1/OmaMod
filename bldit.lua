@@ -10,7 +10,7 @@ targets = {
         install = function()
             return os.execute(
                 "UV_TOOL_BIN_DIR='" .. prefix .. "/bin' PIPX_BIN_DIR='" .. prefix .. "/bin' "
-                .. "HYPRMOD_SOURCE=. sh install.sh"
+                .. "OMAMOD_SOURCE=. sh install.sh"
             )
         end,
         uninstall = function()
@@ -27,7 +27,7 @@ targets = {
         install = function()
             return os.execute(
                 "UV_TOOL_BIN_DIR='" .. prefix .. "/bin' PIPX_BIN_DIR='" .. prefix .. "/bin' "
-                .. "HYPRMOD_SOURCE=. sh install.sh >/dev/null 2>&1"
+                .. "OMAMOD_SOURCE=. sh install.sh >/dev/null 2>&1"
             )
         end,
         uninstall = function()

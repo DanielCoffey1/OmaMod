@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 
-from hyprmod.pages.monitors.card import (
+from omamod.pages.monitors.card import (
     CM_MODES,
     CM_VALUES,
     HDR_SLIDER_FIELDS,

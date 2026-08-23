@@ -1,31 +1,31 @@
 #!/usr/bin/env sh
-# Convenience installer for HyprMod.
+# Convenience installer for OmaMod.
 #
 # Default: detect uv or pipx (bootstrap uv from https://astral.sh/uv if
-# neither is available), install or upgrade hyprmod, and register its
+# neither is available), install or upgrade omamod, and register its
 # desktop entry + icon under $XDG_DATA_HOME.
 #
 # Pass --uninstall to remove the desktop entry and uninstall the package.
 #
-# Override the install source with HYPRMOD_SOURCE, e.g.:
-#   HYPRMOD_SOURCE=hyprmod sh install.sh   # once published to PyPI
+# Override the install source with OMAMOD_SOURCE, e.g.:
+#   OMAMOD_SOURCE=omamod sh install.sh   # once published to PyPI
 
 set -eu
 
-PACKAGE='hyprmod'
-SOURCE="${HYPRMOD_SOURCE:-git+https://github.com/BlueManCZ/hyprmod.git}"
+PACKAGE='omamod'
+SOURCE="${OMAMOD_SOURCE:-git+https://github.com/DanielCoffey1/OmaMod.git}"
 ACTION='install'
 
 usage() {
     cat <<'EOF'
 Usage: install.sh [--uninstall] [--help]
 
-  (no args)       Install or upgrade hyprmod, then register desktop entry.
-  --uninstall     Remove the desktop entry and uninstall hyprmod.
+  (no args)       Install or upgrade omamod, then register desktop entry.
+  --uninstall     Remove the desktop entry and uninstall omamod.
 
 Environment:
-  HYPRMOD_SOURCE  Override install source
-                  (default: git+https://github.com/BlueManCZ/hyprmod.git)
+  OMAMOD_SOURCE  Override install source
+                 (default: git+https://github.com/DanielCoffey1/OmaMod.git)
 EOF
 }
 
@@ -103,17 +103,17 @@ do_install() {
     esac
 
     echo '>> Registering desktop entry and icon...'
-    hyprmod --install
+    omamod --install
 
     echo
-    echo '>> Done. Launch HyprMod from your app menu or run: hyprmod'
+    echo '>> Done. Launch OmaMod from your app menu or run: omamod'
 }
 
 do_uninstall() {
     # Strip XDG entries first, while the binary still exists.
-    if have hyprmod; then
+    if have omamod; then
         echo '>> Removing desktop entry and icon...'
-        hyprmod --uninstall || true
+        omamod --uninstall || true
     fi
 
     if have uv && is_installed_uv; then

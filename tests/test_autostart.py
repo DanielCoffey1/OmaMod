@@ -2,8 +2,8 @@
 
 import pytest
 
-from hyprmod.core import config
-from hyprmod.core.autostart import (
+from omamod.core import config
+from omamod.core.autostart import (
     EXEC_KEYWORDS,
     KEYWORD_LABELS,
     ExecData,
@@ -12,12 +12,12 @@ from hyprmod.core.autostart import (
     parse_exec_lines,
     serialize,
 )
-from hyprmod.core.change_tracking import (
+from omamod.core.change_tracking import (
     count_pending_changes,
     detect_reorder,
     drop_target_idx,
 )
-from hyprmod.core.ownership import SavedList
+from omamod.core.ownership import SavedList
 
 # ---------------------------------------------------------------------------
 # Parsing
@@ -518,7 +518,7 @@ class TestCountPendingChanges:
         owned = SavedList(
             [
                 ExecData("exec-once", "google-chrome"),
-                ExecData("exec-once", "hyprmod"),
+                ExecData("exec-once", "omamod"),
             ],
             key=lambda e: e.to_line(),
         )

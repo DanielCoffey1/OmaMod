@@ -5,9 +5,9 @@ from pathlib import Path
 import pytest
 from gi.repository import Gio, GLib
 
-from hyprmod import install
+from omamod import install
 
-DESKTOP_TEXT = "[Desktop Entry]\nType=Application\nExec=hyprmod\nTerminal=false\n"
+DESKTOP_TEXT = "[Desktop Entry]\nType=Application\nExec=omamod\nTerminal=false\n"
 
 
 def _desktop_file(tmp_path: Path) -> Path:
@@ -24,7 +24,7 @@ class TestIsRegistered:
     def test_returns_false_on_constructor_returned_null(self, monkeypatch):
         # PyGObject turns a NULL return from Gio.DesktopAppInfo.new into a
         # TypeError rather than None; is_registered must treat that as "absent"
-        # instead of crashing first launch. https://github.com/BlueManCZ/hyprmod/issues/52
+        # instead of crashing first launch. https://github.com/BlueManCZ/omamod/issues/52
         def _raise(_id):
             raise TypeError("constructor returned NULL")
 
@@ -36,12 +36,12 @@ class TestPinExecToBinary:
     @pytest.mark.parametrize(
         "binary",
         [
-            "/home/user/.local/bin/hyprmod",
-            "/home/my user/bin/hyprmod",
-            "/home/my$dir/hyprmod",
-            "/home/back\\slash/hyprmod",
-            '/home/qu"ote/hyprmod',
-            "/home/tick`s/hyprmod",
+            "/home/user/.local/bin/omamod",
+            "/home/my user/bin/omamod",
+            "/home/my$dir/omamod",
+            "/home/back\\slash/omamod",
+            '/home/qu"ote/omamod',
+            "/home/tick`s/omamod",
         ],
     )
     def test_written_exec_line_parses_back_to_the_binary(self, tmp_path, monkeypatch, binary):
@@ -69,10 +69,10 @@ class TestPinExecToBinary:
 class TestInstallUserFiles:
     def test_installed_entry_points_at_the_binary(self, tmp_path, monkeypatch):
         monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
-        monkeypatch.setattr(install.shutil, "which", lambda _: "/opt/hyprmod/bin/hyprmod")
+        monkeypatch.setattr(install.shutil, "which", lambda _: "/opt/omamod/bin/omamod")
 
         placed = install.install_user_files(quiet=True)
 
         desktop = tmp_path / "applications" / install.DESKTOP_FILE
         assert desktop in placed
-        assert "Exec=/opt/hyprmod/bin/hyprmod\n" in desktop.read_text()
+        assert "Exec=/opt/omamod/bin/omamod\n" in desktop.read_text()

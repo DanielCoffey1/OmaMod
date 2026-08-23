@@ -7,9 +7,9 @@ and the ordered (layout, variant) pairs the widget edits.
 
 import pytest
 
-from hyprmod.core.schema import load_schema
-from hyprmod.ui.options.keyboard import parse_sources, serialize_sources
-from hyprmod.ui.sources import MissingDependencyError, get_source_values
+from omamod.core.schema import load_schema
+from omamod.ui.options.keyboard import parse_sources, serialize_sources
+from omamod.ui.sources import MissingDependencyError, get_source_values
 
 
 class TestParseSources:

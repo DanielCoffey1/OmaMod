@@ -1,13 +1,13 @@
-"""Tests for ``hyprmod.core.deprecations`` — scan + apply pure logic.
+"""Tests for ``omamod.core.deprecations`` — scan + apply pure logic.
 
 These cover the contract used by the deprecation dialog: a scan must
 identify which files need rewriting and what would change, and an apply
-must produce a backup in a .hyprmod-backups/ directory before atomically overwriting.
+must produce a backup in a .omamod-backups/ directory before atomically overwriting.
 """
 
 from pathlib import Path
 
-from hyprmod.core import deprecations
+from omamod.core import deprecations
 
 
 def _write(path: Path, text: str) -> Path:
@@ -37,7 +37,7 @@ class TestScan:
         assert "no_cursor_warps" not in plan.migrated
 
     def test_detects_managed_config_with_fixable_rule(self, tmp_path):
-        """A deprecated key in hyprmod's managed file surfaces as is_managed=True."""
+        """A deprecated key in omamod's managed file surfaces as is_managed=True."""
         managed = _write(
             tmp_path / "managed.conf",
             "cursor:no_cursor_warps = true\n",
@@ -236,7 +236,7 @@ class TestApplyToFile:
         assert outcome.backup_path is not None
         assert outcome.backup_path.exists()
         assert outcome.backup_path.read_text() == original_text
-        assert outcome.backup_path.parent.name == ".hyprmod-backups"
+        assert outcome.backup_path.parent.name == ".omamod-backups"
         assert outcome.backup_path.parent.parent == plan.path.parent
 
     def test_backup_skipped_when_disabled(self, tmp_path):

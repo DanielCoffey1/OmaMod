@@ -1,6 +1,6 @@
 """Tests for plugin options parsing, serialization, and config integration."""
 
-from hyprmod.core.plugins import (
+from omamod.core.plugins import (
     PluginSetting,
     load_external_plugins,
     parse_plugin_options,
@@ -72,7 +72,7 @@ class TestSerialize:
 
 class TestLoadExternalPlugins:
     def test_loads_external_plugin_settings(self, tmp_path):
-        managed_path = tmp_path / "hyprmod.conf"
+        managed_path = tmp_path / "omamod.conf"
         managed_path.write_text("plugin { \n dynamic-cursors { mode = none } \n }")
 
         main_path = tmp_path / "hyprland.conf"
@@ -106,7 +106,7 @@ plugin {{
         assert external[2].lineno == 9
 
     def test_ignores_managed_path(self, tmp_path):
-        managed_path = tmp_path / "hyprmod.conf"
+        managed_path = tmp_path / "omamod.conf"
         managed_path.write_text("plugin { \n dynamic-cursors { mode = none } \n }")
         main_path = tmp_path / "hyprland.conf"
         main_path.write_text(f"source = {managed_path.absolute()}")
@@ -116,7 +116,7 @@ plugin {{
 
     def test_returns_empty_when_root_path_not_exists(self, tmp_path):
         main_path = tmp_path / "hyprland.conf"
-        managed_path = tmp_path / "hyprmod.conf"
+        managed_path = tmp_path / "omamod.conf"
 
         external = load_external_plugins(main_path, managed_path)
         assert len(external) == 0

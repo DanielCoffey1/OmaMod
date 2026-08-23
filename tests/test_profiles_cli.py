@@ -1,12 +1,12 @@
-"""Tests for the headless ``hyprmod profile`` CLI."""
+"""Tests for the headless ``omamod profile`` CLI."""
 
 from pathlib import Path
 
 import pytest
 from hyprland_state import HyprlandState
 
-from hyprmod import cli
-from hyprmod.core import profiles
+from omamod import cli
+from omamod.core import profiles
 
 
 @pytest.fixture
@@ -167,7 +167,7 @@ def test_unknown_command_exits_with_error(argv, capsys):
 
 def test_main_routes_positional_to_cli(monkeypatch):
     """A mistyped command reaches the CLI parser, not the GTK app."""
-    from hyprmod import main as main_module
+    from omamod import main as main_module
 
     seen = {}
 
@@ -176,6 +176,6 @@ def test_main_routes_positional_to_cli(monkeypatch):
         return 0
 
     monkeypatch.setattr(main_module.cli, "run", fake_run)
-    monkeypatch.setattr("sys.argv", ["hyprmod", "profilee", "prev"])
+    monkeypatch.setattr("sys.argv", ["omamod", "profilee", "prev"])
     assert main_module.main() == 0
     assert seen["argv"] == ["profilee", "prev"]

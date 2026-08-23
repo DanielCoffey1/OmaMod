@@ -20,14 +20,14 @@ emits the v3 form.
 
 import pytest
 
-from hyprmod.core import config
-from hyprmod.core.change_tracking import (
+from omamod.core import config
+from omamod.core.change_tracking import (
     count_pending_changes,
     detect_reorder,
     drop_target_idx,
     iter_item_changes,
 )
-from hyprmod.core.layer_rules import (
+from omamod.core.layer_rules import (
     CUSTOM_PRESET,
     LAYER_ACTION_PRESETS_BY_ID,
     LAYER_BOOL_EFFECTS,
@@ -43,7 +43,7 @@ from hyprmod.core.layer_rules import (
     summarize_namespace,
     summarize_rule,
 )
-from hyprmod.core.ownership import SavedList
+from omamod.core.ownership import SavedList
 
 # ---------------------------------------------------------------------------
 # v3 single-line parser
@@ -281,13 +281,13 @@ class TestRoundTrip:
 class TestNamedBlockLayerRules:
     """Named / block-form layerrules — read via the structured
     :class:`hyprland_config.Rule` node and the
-    :func:`hyprmod.core.layer_rules.from_rule_node` adapter.
+    :func:`omamod.core.layer_rules.from_rule_node` adapter.
     """
 
     def test_parse_named_single_effect(self):
         from hyprland_config import Rule, migrate, parse_string
 
-        from hyprmod.core.layer_rules import from_rule_nodes
+        from omamod.core.layer_rules import from_rule_nodes
 
         doc = parse_string(
             "layerrule {\n"
@@ -307,7 +307,7 @@ class TestNamedBlockLayerRules:
     def test_parse_named_multi_effect_stays_bundled(self):
         from hyprland_config import Rule, migrate, parse_string
 
-        from hyprmod.core.layer_rules import from_rule_nodes
+        from omamod.core.layer_rules import from_rule_nodes
 
         doc = parse_string(
             "layerrule {\n"
@@ -408,7 +408,7 @@ class TestPreV3LayerSerialization:
         assert rule.to_line("0.54.0").startswith("layerrule = match:namespace")
 
     def test_serialize_threads_version(self):
-        from hyprmod.core.layer_rules import serialize
+        from omamod.core.layer_rules import serialize
 
         rule = LayerRule(namespace="waybar", effects=[LayerEffect(name="blur")])
         assert serialize([rule], "0.53.0") == ["layerrule = blur, waybar"]

@@ -2,7 +2,7 @@
 
 import pytest
 
-from hyprmod.core import config
+from omamod.core import config
 
 
 @pytest.fixture(autouse=True)

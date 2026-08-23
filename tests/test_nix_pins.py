@@ -1,6 +1,6 @@
 """Verify that the Nix expression pins the dependency versions pyproject requires.
 
-``nix/hyprmod.nix`` pins each ``hyprland-*`` library to an exact version and
+``nix/omamod.nix`` pins each ``hyprland-*`` library to an exact version and
 source hash. Bumping a floor in ``pyproject.toml`` without rerunning the update
 script (see ``NIX.md``) leaves the flake building against a version older than
 the code needs, and nothing else in CI builds the flake.
@@ -36,7 +36,7 @@ def _pyproject_floors() -> dict[str, str]:
 
 
 def _nix_pins() -> dict[str, tuple[str, str]]:
-    text = (ROOT / "nix" / "hyprmod.nix").read_text()
+    text = (ROOT / "nix" / "omamod.nix").read_text()
     return {name: (version, hash_) for name, version, hash_ in NIX_PIN.findall(text)}
 
 

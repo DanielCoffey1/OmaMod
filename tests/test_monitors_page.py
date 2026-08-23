@@ -7,8 +7,8 @@ import pytest
 from hyprland_monitors import MonitorState
 from hyprland_monitors.monitors import lines_from_monitors
 
-from hyprmod.core import config
-from hyprmod.pages.monitors.page import MonitorsPage
+from omamod.core import config
+from omamod.pages.monitors.page import MonitorsPage
 
 
 def _make_monitor(name: str, description: str = "") -> MonitorState:
